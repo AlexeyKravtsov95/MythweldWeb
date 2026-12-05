@@ -1,6 +1,28 @@
 import type { Dictionary } from "../types";
 
 export const ru = {
+  buildPreview: {
+    title: "Предпросмотр билда — TalentForge",
+    heading: "Предпросмотр билда",
+    game: "Forever",
+    version: "Данные талантов {version}",
+    points: "Вложено {spent} из {budget} очка",
+    allocatedTalents: "Выбранные таланты",
+    empty: "Очки не вложены",
+    rank: "Ранг {rank} из {maxRank}",
+    unnamedTalent: "Талант {entryId}",
+    englishFallback: "EN",
+    loading: "Проверяем билд…",
+    javascriptRequired: "Включите JavaScript для предпросмотра билда.",
+    invalidLink: "Ссылка на билд недействительна или повреждена",
+    unsupportedFormat: "Формат ссылки на билд не поддерживается",
+    unavailable: "Данные талантов {version} недоступны на сайте",
+    invalidAllocation: "Распределение талантов недействительно для этой версии",
+    badData: "Не удалось загрузить или проверить данные талантов",
+    copyCode: "Скопировать код",
+    copied: "Код скопирован",
+    manualCopy: "Скопируйте выделенный код вручную.",
+  },
   legal: {
     ui: {
       contents: "На этой странице",

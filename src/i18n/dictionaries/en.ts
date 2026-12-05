@@ -1,6 +1,28 @@
 import type { Dictionary } from "../types";
 
 export const en = {
+  buildPreview: {
+    title: "Build preview — TalentForge",
+    heading: "Build preview",
+    game: "Forever",
+    version: "Talent data {version}",
+    points: "{spent} / {budget} points spent",
+    allocatedTalents: "Allocated talents",
+    empty: "No points spent",
+    rank: "Rank {rank} of {maxRank}",
+    unnamedTalent: "Talent {entryId}",
+    englishFallback: "EN",
+    loading: "Checking build…",
+    javascriptRequired: "Enable JavaScript to preview this build.",
+    invalidLink: "This build link is invalid or damaged",
+    unsupportedFormat: "Unsupported build link format",
+    unavailable: "Talent data {version} is unavailable on the web",
+    invalidAllocation: "These talents are invalid for this version",
+    badData: "The talent data could not be loaded or verified",
+    copyCode: "Copy code",
+    copied: "Code copied",
+    manualCopy: "Copy the selected code manually.",
+  },
   legal: {
     ui: {
       contents: "On this page",

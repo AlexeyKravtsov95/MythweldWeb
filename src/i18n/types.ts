@@ -9,6 +9,28 @@ import type { LegalCopy } from "./legal";
  */
 export interface Dictionary {
   legal: LegalCopy;
+  buildPreview: {
+    title: string;
+    heading: string;
+    game: string;
+    version: string;
+    points: string;
+    allocatedTalents: string;
+    empty: string;
+    rank: string;
+    unnamedTalent: string;
+    englishFallback: string;
+    loading: string;
+    javascriptRequired: string;
+    invalidLink: string;
+    unsupportedFormat: string;
+    unavailable: string;
+    invalidAllocation: string;
+    badData: string;
+    copyCode: string;
+    copied: string;
+    manualCopy: string;
+  };
   meta: {
     /** BCP 47 tag used for `<html lang>` and `hreflang`. */
     htmlLang: string;
