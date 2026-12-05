@@ -1,0 +1,340 @@
+---
+import "../styles/global.css";
+import { LOCALES, getDictionary, localizePath, type Locale } from "../i18n";
+import { buildPreviewCopy } from "../build-preview/browser";
+import LogoMark from "./LogoMark.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dictionary = getDictionary(locale);
+const t = dictionary.buildPreview;
+const copies = Object.fromEntries(
+  LOCALES.map((target) => [target, buildPreviewCopy(getDictionary(target))]),
+);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={t.title} />
+    <title>{t.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body data-build-copy={JSON.stringify(copies)}>
+    <header class="top">
+      <div class="container bar">
+        <a
+          class="brand"
+          id="build-home"
+          href={localizePath(locale, "/talentforge/")}
+        >
+          <LogoMark />
+          <span>{dictionary.home.products.talentforge.name}</span>
+        </a>
+        <div
+          id="build-languages"
+          class="languages"
+          role="group"
+          aria-label={dictionary.a11y.languageSwitcher}
+          hidden
+        >
+          {LOCALES.map((target) => (
+            <button
+              type="button"
+              data-build-locale={target}
+              aria-pressed={target === locale ? "true" : "false"}
+              aria-label={dictionary.languageNames[target]}
+            >
+              {target.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <main class="container preview">
+      <header class="summary">
+        <h1 id="build-heading">{t.heading}</h1>
+        <p id="build-context" class="context" hidden></p>
+        <div class="stats" id="build-stats" hidden>
+          <div>
+            <p id="build-version" class="version"></p>
+            <p id="build-points" class="points"></p>
+          </div>
+          <progress id="build-budget" hidden></progress>
+        </div>
+        <p id="build-status" role="status"></p>
+        <noscript>
+          <p>{t.javascriptRequired}</p>
+        </noscript>
+      </header>
+
+      <section
+        id="build-allocation"
+        aria-labelledby="build-talents-heading"
+        hidden
+      >
+        <h2 id="build-talents-heading">{t.allocatedTalents}</h2>
+        <p id="build-empty" hidden>
+          {t.empty}
+        </p>
+        <ul id="build-talents" role="list"></ul>
+      </section>
+
+      <div id="build-actions" class="actions" hidden>
+        <button id="build-copy" type="button">
+          {t.copyCode}
+        </button>
+        <p id="build-copy-status" role="status"></p>
+        <textarea id="build-manual-copy" rows="2" readonly hidden></textarea>
+      </div>
+    </main>
+
+    <footer class="container disclaimer" id="build-disclaimer">
+      {dictionary.footer.disclaimer}
+    </footer>
+  </body>
+</html>
+
+<script>
+  import { startBuildPreview } from "../build-preview/browser";
+  startBuildPreview();
+</script>
+
+<style>
+  .top {
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .bar,
+  .preview,
+  .disclaimer {
+    max-width: 62rem;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-target-min);
+    font-weight: var(--font-weight-heading);
+    text-decoration: none;
+  }
+
+  .languages {
+    display: flex;
+    border: 1px solid var(--color-border);
+  }
+
+  button {
+    min-height: var(--size-target-min);
+    min-width: var(--size-target-min);
+    padding-inline: var(--space-3);
+    border: 0;
+    background: var(--color-action-secondary);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: var(--font-weight-label);
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--color-action-secondary-hover);
+  }
+
+  .languages button {
+    font-size: var(--font-size-caption);
+  }
+
+  .languages button[aria-pressed="true"] {
+    background: var(--color-brand-bronze);
+    color: var(--color-bg);
+  }
+
+  .preview {
+    padding-block: var(--space-8) var(--space-7);
+  }
+
+  .summary {
+    padding: var(--space-7);
+    border-inline-start: var(--edge-product) solid var(--color-tf-accent);
+    background: var(--color-surface);
+  }
+
+  h1 {
+    font-size: var(--font-size-h1-product);
+  }
+
+  .context {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-lead);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(5rem, 1fr);
+    gap: var(--space-3) var(--space-6);
+    align-items: end;
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .version {
+    color: var(--color-text-subtle);
+    font-size: var(--font-size-caption);
+  }
+
+  .points {
+    color: var(--color-tf-accent-2);
+    font-weight: var(--font-weight-label);
+  }
+
+  progress {
+    width: 100%;
+    height: var(--space-2);
+    align-self: center;
+    appearance: none;
+    border: 0;
+    background: var(--color-surface-raised);
+    color: var(--color-tf-accent);
+  }
+
+  progress::-webkit-progress-bar {
+    background: var(--color-surface-raised);
+  }
+
+  progress::-webkit-progress-value {
+    background: var(--color-tf-accent);
+  }
+
+  progress::-moz-progress-bar {
+    background: var(--color-tf-accent);
+  }
+
+  .summary :is(#build-status, noscript p) {
+    display: block;
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+  }
+
+  .summary #build-status:empty {
+    display: none;
+  }
+
+  section {
+    margin-top: var(--space-7);
+  }
+
+  h2 {
+    margin-bottom: var(--space-3);
+    font-size: var(--font-size-plate-title);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  ul:empty {
+    display: none;
+  }
+
+  ul :global(li) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  ul :global(li:nth-child(odd)) {
+    background: var(--color-surface);
+  }
+
+  ul :global([data-rank]) {
+    color: var(--color-tf-accent-2);
+    font: var(--font-size-mono) var(--font-mono);
+    white-space: nowrap;
+  }
+
+  ul :global(small) {
+    margin-inline-start: var(--space-2);
+    color: var(--color-text-subtle);
+    font-size: var(--font-size-caption);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .actions button {
+    padding-inline: var(--space-4);
+    background: var(--color-tf-accent);
+    color: var(--color-tf-action-text);
+  }
+
+  .actions button:hover {
+    background: var(--color-tf-accent-hover);
+  }
+
+  .actions p {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+  }
+
+  .actions p:empty {
+    display: none;
+  }
+
+  textarea {
+    width: 100%;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--font-size-mono) var(--font-mono);
+  }
+
+  .disclaimer {
+    padding-bottom: var(--space-5);
+    color: var(--color-text-subtle);
+    font-size: var(--font-size-caption);
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .summary {
+      padding: var(--space-4);
+    }
+
+    .stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

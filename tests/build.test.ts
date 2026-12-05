@@ -154,11 +154,13 @@ describe("site output", () => {
     expect(pages).toEqual([
       "404.html",
       "book-creator/index.html",
+      "build/index.html",
       "community/index.html",
       "forever-journey/index.html",
       "index.html",
       "privacy/index.html",
       "ru/book-creator/index.html",
+      "ru/build/index.html",
       "ru/community/index.html",
       "ru/forever-journey/index.html",
       "ru/index.html",
