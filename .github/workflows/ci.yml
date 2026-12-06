@@ -46,6 +46,9 @@ jobs:
       - name: Tests (unit + built-site smoke checks)
         run: npm test
 
+      - name: Snapshot generator regression
+        run: python3 -B -m unittest discover -s tests -p test_import_build_data.py
+
   discord-bootstrap:
     name: Discord bootstrap tool (isolated)
     runs-on: ubuntu-latest

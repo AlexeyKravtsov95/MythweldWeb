@@ -21,6 +21,7 @@ import {
   ENDPOINT_PATTERN,
   planUpload,
   staleKeys,
+  uploadPhase,
   type CacheClass,
   type UploadItem,
 } from "./objects.ts";
@@ -71,6 +72,15 @@ async function pool<T>(
   await Promise.all(lanes);
 }
 
+export async function uploadInOrder(
+  plan: readonly UploadItem[],
+  upload: (item: UploadItem) => Promise<void>,
+): Promise<void> {
+  for (const phase of Map.groupBy(plan, uploadPhase).values()) {
+    await pool(phase, upload);
+  }
+}
+
 function summary(items: readonly UploadItem[]): string {
   const rows = (Object.keys(CACHE) as CacheClass[]).map((cls) => {
     const count = items.filter((item) => item.cacheClass === cls).length;
@@ -119,7 +129,7 @@ async function main(): Promise<void> {
   const remote = (JSON.parse(listed.stdout || "null") as string[] | null) ?? [];
 
   let done = 0;
-  await pool(plan, async (item) => {
+  await uploadInOrder(plan, async (item) => {
     await run("aws", [
       "s3",
       "cp",
@@ -151,10 +161,12 @@ async function main(): Promise<void> {
   console.log(`Done: ${plan.length} uploaded, ${stale.length} deleted.`);
 }
 
-main().catch((error: unknown) => {
-  // Print only the message and the CLI's stderr; neither contains the keys,
-  // which reach the AWS CLI through its own environment variables.
-  const { message, stderr } = error as { message: string; stderr?: string };
-  console.error(stderr?.trim() || message);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((error: unknown) => {
+    // Print only the message and the CLI's stderr; neither contains the keys,
+    // which reach the AWS CLI through its own environment variables.
+    const { message, stderr } = error as { message: string; stderr?: string };
+    console.error(stderr?.trim() || message);
+    process.exit(1);
+  });
+}

@@ -4,188 +4,215 @@
     "sha256": "90fac227972f0cfefb07d2e70dd10cd30055a7ab29b75127b8de7040eb034e16",
     "treeIds": [
       1089
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/DRUID.90fac227972f0cfefb07d2e70dd10cd30055a7ab29b75127b8de7040eb034e16.json"
   },
   "forever/1.60.1.70338/HUNTER": {
     "contentHash": "sha256:717ae2bdbaf67d253ce51d9cc184347d92e6ec4185d0a79b2ac6bfab519574a7",
     "sha256": "1dffbef8bd05b18fac9e841751430bd6985b06f94494cc980b9295aec1f34a29",
     "treeIds": [
       1091
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/HUNTER.1dffbef8bd05b18fac9e841751430bd6985b06f94494cc980b9295aec1f34a29.json"
   },
   "forever/1.60.1.70338/MAGE": {
     "contentHash": "sha256:c374846571afa95b0f36e2162839e011943f130f1119c789ed6319c1537983bb",
     "sha256": "a723a9683d8c18a7956cc814ee8a53949b96cb862c77b9ef6d84c55da7b7881b",
     "treeIds": [
       1112
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/MAGE.a723a9683d8c18a7956cc814ee8a53949b96cb862c77b9ef6d84c55da7b7881b.json"
   },
   "forever/1.60.1.70338/PALADIN": {
     "contentHash": "sha256:1a78d939e12e0c325cd2c28cf50cd9f34f7163e91ba9e225385e6515bf250642",
     "sha256": "dce42db9f5af597c4be1c6ec196245ecf46d531585da80e4ecf4009e8ce71249",
     "treeIds": [
       1100
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/PALADIN.dce42db9f5af597c4be1c6ec196245ecf46d531585da80e4ecf4009e8ce71249.json"
   },
   "forever/1.60.1.70338/PRIEST": {
     "contentHash": "sha256:762b10a2eda437ae7a4076d090e096ce0f19c6ae99e4f09eeddc7da302655ec3",
     "sha256": "102888bbfc63d4577e7a50fb1ac8dbbf51884764fa3a654bff2c167ad532aba5",
     "treeIds": [
       1114
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/PRIEST.102888bbfc63d4577e7a50fb1ac8dbbf51884764fa3a654bff2c167ad532aba5.json"
   },
   "forever/1.60.1.70338/ROGUE": {
     "contentHash": "sha256:6f7a10315b79b3971373b8f0bdfd75485c1584a0f671ff4d20b85d8e47c43fb7",
     "sha256": "6b3e40c2af363fdbf0d6188c486e6d3422f3e9b9f2abe047c265cd2b82a80bd2",
     "treeIds": [
       1111
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/ROGUE.6b3e40c2af363fdbf0d6188c486e6d3422f3e9b9f2abe047c265cd2b82a80bd2.json"
   },
   "forever/1.60.1.70338/SHAMAN": {
     "contentHash": "sha256:8f408fcf1756c25aa4db7da61d51f2c311579f833ed4288ccb2085db06bde338",
     "sha256": "16381c035db7a7b5f4931094c700fd0e0822ddc9836d2f1333811b9d66ed0d98",
     "treeIds": [
       1082
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/SHAMAN.16381c035db7a7b5f4931094c700fd0e0822ddc9836d2f1333811b9d66ed0d98.json"
   },
   "forever/1.60.1.70338/WARLOCK": {
     "contentHash": "sha256:03e683b4f0d06c2a993c850cae6e4d00edba8b06727ec099c36a58caad450b33",
     "sha256": "da2269d5ee7b781583fcd1806964d6a7bd197ce3b10bd03d4c63d615f171cb11",
     "treeIds": [
       1116
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/WARLOCK.da2269d5ee7b781583fcd1806964d6a7bd197ce3b10bd03d4c63d615f171cb11.json"
   },
   "forever/1.60.1.70338/WARRIOR": {
     "contentHash": "sha256:7365916a5794644c42992256e2fa4af9fd7ed7fef24ca2e678ed67ee1627d231",
     "sha256": "471d5d8d591d35d419b840f21f581cedb5d7d908fdc188f9ffae16d254e254fa",
     "treeIds": [
       1117
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70338/WARRIOR.471d5d8d591d35d419b840f21f581cedb5d7d908fdc188f9ffae16d254e254fa.json"
   },
   "forever/1.60.1.70374/DRUID": {
     "contentHash": "sha256:366cd67153bf2418727d229f6b88a8f39a32c2c12fa8d0dd421758ac5040b567",
     "sha256": "a848805b8584898bf5531dad9efea4f6ab71a492bd78fa43054e5504e44f064b",
     "treeIds": [
       1089
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/DRUID.a848805b8584898bf5531dad9efea4f6ab71a492bd78fa43054e5504e44f064b.json"
   },
   "forever/1.60.1.70374/HUNTER": {
     "contentHash": "sha256:2a4ce67c9c206b3f005e9c4e4686b3f64592c690d73a79729d8b442487533105",
     "sha256": "deca88b299c4de77c6ea3b22b3dbe7e694d0ec6bfa91d52c140e1f6fe6c7bb38",
     "treeIds": [
       1091
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/HUNTER.deca88b299c4de77c6ea3b22b3dbe7e694d0ec6bfa91d52c140e1f6fe6c7bb38.json"
   },
   "forever/1.60.1.70374/MAGE": {
     "contentHash": "sha256:ff18555901c4735442298384b7801f1c1a68b749a217a0e012e1ab43b02653f4",
     "sha256": "1126b6a7492602e22cc4a366348671852a3796fa317c3fd4faa9e2fb3c203d2d",
     "treeIds": [
       1112
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/MAGE.1126b6a7492602e22cc4a366348671852a3796fa317c3fd4faa9e2fb3c203d2d.json"
   },
   "forever/1.60.1.70374/PALADIN": {
     "contentHash": "sha256:a1e51d116f801864ffef01250d9adf4307b875a70ee87300bba5f7f2ee58b616",
     "sha256": "52eb03934a679fdfb0a1fa077099557f09b59660b5587e866d2d6ee19bc57ca4",
     "treeIds": [
       1100
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/PALADIN.52eb03934a679fdfb0a1fa077099557f09b59660b5587e866d2d6ee19bc57ca4.json"
   },
   "forever/1.60.1.70374/PRIEST": {
     "contentHash": "sha256:44a3f4e4281d80523c7d3251e0f76dbbc578e49f63ecba6c859939b57de393b9",
     "sha256": "7ee4428d9b68bcc49bf6c4fdaa4c9d15d512a3cfef01c15505bd745306f3c64d",
     "treeIds": [
       1114
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/PRIEST.7ee4428d9b68bcc49bf6c4fdaa4c9d15d512a3cfef01c15505bd745306f3c64d.json"
   },
   "forever/1.60.1.70374/ROGUE": {
     "contentHash": "sha256:0f8395215f4b932cb5fb1466d57c46207415e2e972b6b5b61226c05e483047fd",
     "sha256": "b5a3a815100c9b38514ca17d2c204f8fffe1712ef9e1310a6451ec716d914ae6",
     "treeIds": [
       1111
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/ROGUE.b5a3a815100c9b38514ca17d2c204f8fffe1712ef9e1310a6451ec716d914ae6.json"
   },
   "forever/1.60.1.70374/SHAMAN": {
     "contentHash": "sha256:3d57cca72bcc20a2e83a9f7633f70074c020cdfa99d5bb2e1c843d97c43dc93b",
     "sha256": "26b3f1da5b6e1f4d7377a020c0ad5c435c51c999ceb7932026c2d89e5ec5a8ad",
     "treeIds": [
       1082
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/SHAMAN.26b3f1da5b6e1f4d7377a020c0ad5c435c51c999ceb7932026c2d89e5ec5a8ad.json"
   },
   "forever/1.60.1.70374/WARLOCK": {
     "contentHash": "sha256:c0ee75875088a97d5fb37344369f3d18a2cd4393962e6135fe2a4e94e0cd4c36",
     "sha256": "719e9dd8c9918d7ebabf5085756675925e758cb1b56eb0b82c01b30ce2a6876c",
     "treeIds": [
       1116
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/WARLOCK.719e9dd8c9918d7ebabf5085756675925e758cb1b56eb0b82c01b30ce2a6876c.json"
   },
   "forever/1.60.1.70374/WARRIOR": {
     "contentHash": "sha256:e47bd92d7cf2896c65e9e33124929752de4dbbee3b58c33f67356972be6e2158",
     "sha256": "3f73b843a496e0c62918a2aa5585119279269e93f373e042b82bb8d27e8661f4",
     "treeIds": [
       1117
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.70374/WARRIOR.3f73b843a496e0c62918a2aa5585119279269e93f373e042b82bb8d27e8661f4.json"
   },
   "forever/1.60.1.71309/DRUID": {
     "contentHash": "sha256:6f6abbc98eaf56b658118ef2265359058133337317737481637388b77e649c07",
     "sha256": "1ba6b9335cd8bec4e0b054a53ea06eecc84a2c20db012329d78fcbf0c5fdd348",
     "treeIds": [
       1089
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/DRUID.1ba6b9335cd8bec4e0b054a53ea06eecc84a2c20db012329d78fcbf0c5fdd348.json"
   },
   "forever/1.60.1.71309/HUNTER": {
     "contentHash": "sha256:d20a0eb550bc8941b4211f27554d1ea1cc09d8d9389a18ea9317da06900a929f",
     "sha256": "bf1dc0b1aeafe0ff8be6bf8a3be3cee24a7815314d172e37e87ba8a517854910",
     "treeIds": [
       1091
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/HUNTER.bf1dc0b1aeafe0ff8be6bf8a3be3cee24a7815314d172e37e87ba8a517854910.json"
   },
   "forever/1.60.1.71309/MAGE": {
     "contentHash": "sha256:9e6a8d769265b24098f00dc1d1d47b251788b87ebda5c0bfce01d4282809afc0",
     "sha256": "8fa82b1d3d9a1b25a6e88f6260d3161cd6da51ac726a13cd39fc650289b2bc98",
     "treeIds": [
       1112
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/MAGE.8fa82b1d3d9a1b25a6e88f6260d3161cd6da51ac726a13cd39fc650289b2bc98.json"
   },
   "forever/1.60.1.71309/PALADIN": {
     "contentHash": "sha256:9021ceceb3f6ed8c879b3eb4775f86bf5e62f76a8c69cc2eea50ff44faa27a67",
     "sha256": "803ecd5414e4587b0787aff1566d053affc43a29503cdf797e0f17c70817f47b",
     "treeIds": [
       1100
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/PALADIN.803ecd5414e4587b0787aff1566d053affc43a29503cdf797e0f17c70817f47b.json"
   },
   "forever/1.60.1.71309/PRIEST": {
     "contentHash": "sha256:7f272c9fad4b61b2e06a72703b0048713bb7a91ae43a0f13dcf20929d618bb23",
     "sha256": "e78f91c3bd21cbd9111ce061f509b9d89543cf2581e3c1454478e5090db9bcca",
     "treeIds": [
       1114
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/PRIEST.e78f91c3bd21cbd9111ce061f509b9d89543cf2581e3c1454478e5090db9bcca.json"
   },
   "forever/1.60.1.71309/ROGUE": {
     "contentHash": "sha256:e618a36b2588ace30aeaa6ab253cad6bd7d85ca2af4e8fc66233904bcfcca558",
     "sha256": "692b67d32e075db699e4669c1f1028c559a7b551ddf90d62b82df5222495f6b0",
     "treeIds": [
       1111
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/ROGUE.692b67d32e075db699e4669c1f1028c559a7b551ddf90d62b82df5222495f6b0.json"
   },
   "forever/1.60.1.71309/SHAMAN": {
     "contentHash": "sha256:cb018b81692d1407b477079409f7d4440aac48e8eb7f6f8f2e45a611c0ecccac",
     "sha256": "3a29fe64399e802aef5975eb386ca2efdad2cfff40b1daab634aa01c0cbf15b7",
     "treeIds": [
       1082
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/SHAMAN.3a29fe64399e802aef5975eb386ca2efdad2cfff40b1daab634aa01c0cbf15b7.json"
   },
   "forever/1.60.1.71309/WARLOCK": {
     "contentHash": "sha256:6ac0d7d4885aec64514d5c30dc3022baf5f03cdd4eb67439dcc0c7cdab301455",
     "sha256": "775bd231b14c4d0f6e3eddb061a23e41412758ed72e64f7c70b122478a9dfbac",
     "treeIds": [
       1116
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/WARLOCK.775bd231b14c4d0f6e3eddb061a23e41412758ed72e64f7c70b122478a9dfbac.json"
   },
   "forever/1.60.1.71309/WARRIOR": {
     "contentHash": "sha256:5587b85f7017a7a937ca83f14e98fd6b92f4da428f5692951c4ece90720e1574",
     "sha256": "a0201d179feab99f09d0a07d258589e64c8313ff1e5328b6ed8ded1a1995e3f6",
     "treeIds": [
       1117
-    ]
+    ],
+    "url": "/build-data/forever/1.60.1.71309/WARRIOR.a0201d179feab99f09d0a07d258589e64c8313ff1e5328b6ed8ded1a1995e3f6.json"
   }
 }
