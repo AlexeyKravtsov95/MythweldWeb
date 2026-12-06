@@ -18,8 +18,8 @@ export const ENDPOINT_PATTERN =
  * Cache policies. Browsers revalidate HTML and other documents on every
  * visit; the CDN (in "origin settings" mode it honours `s-maxage` over
  * `max-age`) keeps them for 5 minutes, so a deploy is live everywhere within
- * 5 minutes without a purge. `_astro/` file names contain a content hash, so
- * they never change and are cached for a year. Other public files (fonts,
+ * 5 minutes without a purge. Astro assets and current build snapshots carry
+ * a content hash, so they never change and are cached for a year. Other public files (fonts,
  * share cards, favicon) keep stable names and are cached for a day.
  */
 export const CACHE = {
@@ -61,6 +61,10 @@ const FORBIDDEN: readonly RegExp[] = [
   /\.(md|mdx|ts|tsx|astro|env|pem|key|p12|pfx|crt)$/i,
   /(^|\/)(docs|legal-drafts|node_modules|src)\//,
 ];
+
+// The optional hash distinguishes immutable snapshots from the original URLs.
+const SNAPSHOT_KEY =
+  /^build-data\/[^/]+\/[^/]+\/[A-Z]+(?:\.([0-9a-f]{64}))?\.json$/;
 
 /**
  * Files the bucket must serve: every public route in every locale (as
@@ -107,7 +111,9 @@ function extension(key: string): string {
 }
 
 export function cacheClass(key: string): CacheClass {
-  if (key.startsWith("_astro/")) return "immutable";
+  if (key.startsWith("_astro/") || SNAPSHOT_KEY.exec(key)?.[1]) {
+    return "immutable";
+  }
   const ext = extension(key);
   if (ext === "html" || ext === "xml" || key === "robots.txt") {
     return "document";
@@ -135,6 +141,10 @@ const PHASE: Record<CacheClass, number> = {
   static: 1,
   document: 2,
 };
+
+export function uploadPhase(item: UploadItem): number {
+  return item.key === ERROR_DOCUMENT ? 3 : PHASE[item.cacheClass];
+}
 
 /**
  * Validates the built files and orders them for upload. Assets go first and
@@ -169,17 +179,16 @@ export function planUpload(
   if (problems.length > 0) {
     throw new Error(`Deploy plan rejected:\n- ${problems.join("\n- ")}`);
   }
-  const rank = (item: UploadItem) =>
-    item.key === ERROR_DOCUMENT ? 3 : PHASE[item.cacheClass];
   return items.sort(
-    (a, b) => rank(a) - rank(b) || a.key.localeCompare(b.key, "en"),
+    (a, b) =>
+      uploadPhase(a) - uploadPhase(b) || a.key.localeCompare(b.key, "en"),
   );
 }
 
 /**
- * Objects in the bucket that the new build no longer has. Old `_astro/`
- * files are kept: a browser or CDN may still hold an old HTML page that
- * points at them, and their hashed names never collide with new files.
+ * Objects in the bucket that the new build no longer has. Keep old Astro
+ * assets and snapshot URLs (including the original unhashed ones) for
+ * cached HTML and already-open build previews.
  */
 export function staleKeys(
   remote: readonly string[],
@@ -187,6 +196,9 @@ export function staleKeys(
 ): string[] {
   const keep = new Set(local);
   return remote
-    .filter((key) => !keep.has(key) && !key.startsWith("_astro/"))
+    .filter(
+      (key) =>
+        !keep.has(key) && !key.startsWith("_astro/") && !SNAPSHOT_KEY.test(key),
+    )
     .sort();
 }

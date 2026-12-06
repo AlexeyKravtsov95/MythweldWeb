@@ -49,17 +49,17 @@ Origin/Host CDN должны указывать на website-хост; факт�
 
 ## 2. Что лежит в репозитории
 
-| Файл                                            | Назначение                                                                                                                                                                                                  |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/deploy-vk-cloud.yml`         | Ручной деплой: `workflow_dispatch`, `permissions: contents: read`, только коммиты из `main`, environment `vk-cloud-staging`, ключи доступны только шагу загрузки.                                           |
-| `scripts/deploy/objects.ts`                     | План загрузки: Content-Type и Cache-Control по типу файла, порядок (ассеты → HTML → `404.html`), запрет на `.env`, `*.map`, исходники, `docs/`, `legal-drafts/`, проверка `Disallow: /`.                    |
-| `scripts/deploy/deploy.ts`                      | Загрузка через AWS CLI (предустановлен на раннерах GitHub), удаление устаревших объектов (кроме `_astro/`), `--dry-run`, `--no-prune`. Проверяет, что бакет — именно `mythweld-web`, а endpoint — VK Cloud. |
-| `scripts/deploy/smoke.ts`                       | HTTP smoke-тест развёрнутого адреса (раздел 8).                                                                                                                                                             |
-| `scripts/check-secrets.ts`                      | Поиск ключей и токенов в отслеживаемых файлах и в `dist/`; выводит файл, строку и правило, но не значение.                                                                                                  |
-| `deploy/vk-cloud/website.json`                  | Конфигурация Static-Site Hosting: `IndexDocument = index.html`, `ErrorDocument = 404.html`.                                                                                                                 |
-| `deploy/vk-cloud/bucket-policy.json`            | Эталон публичной политики: анонимно только `s3:GetObject` на `arn:aws:s3:::mythweld-web/*`.                                                                                                                 |
-| `src/pages/404.astro`                           | Общая страница 404 → `dist/404.html`: EN и RU блоки, ссылки на `/` и `/ru/`, `noindex`, нет canonical/hreflang.                                                                                             |
-| `tests/deploy.test.ts`, `tests/secrets.test.ts` | Тесты плана, 404, конфигов, прав workflow, smoke на эмуляции бакета и поиска секретов.                                                                                                                      |
+| Файл                                            | Назначение                                                                                                                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/deploy-vk-cloud.yml`         | Ручной деплой: `workflow_dispatch`, `permissions: contents: read`, только коммиты из `main`, environment `vk-cloud-staging`, ключи доступны только шагу загрузки.                        |
+| `scripts/deploy/objects.ts`                     | План загрузки: Content-Type и Cache-Control по типу файла, порядок (ассеты → HTML → `404.html`), запрет на `.env`, `*.map`, исходники, `docs/`, `legal-drafts/`, проверка `Disallow: /`. |
+| `scripts/deploy/deploy.ts`                      | Поэтапная загрузка через AWS CLI, очистка с сохранением ассетов `_astro/` и снимков `build-data/`, `--dry-run`, `--no-prune`. Проверяет целевой бакет и endpoint VK Cloud.               |
+| `scripts/deploy/smoke.ts`                       | HTTP smoke-тест развёрнутого адреса (раздел 8).                                                                                                                                          |
+| `scripts/check-secrets.ts`                      | Поиск ключей и токенов в отслеживаемых файлах и в `dist/`; выводит файл, строку и правило, но не значение.                                                                               |
+| `deploy/vk-cloud/website.json`                  | Конфигурация Static-Site Hosting: `IndexDocument = index.html`, `ErrorDocument = 404.html`.                                                                                              |
+| `deploy/vk-cloud/bucket-policy.json`            | Эталон публичной политики: анонимно только `s3:GetObject` на `arn:aws:s3:::mythweld-web/*`.                                                                                              |
+| `src/pages/404.astro`                           | Общая страница 404 → `dist/404.html`: EN и RU блоки, ссылки на `/` и `/ru/`, `noindex`, нет canonical/hreflang.                                                                          |
+| `tests/deploy.test.ts`, `tests/secrets.test.ts` | Тесты плана, 404, конфигов, прав workflow, smoke на эмуляции бакета и поиска секретов.                                                                                                   |
 
 Локально: `npm run deploy:plan` (план без загрузки), `npm run secrets:check`, `npm run smoke -- <URL>`.
 
@@ -70,7 +70,7 @@ Origin/Host CDN должны указывать на website-хост; факт�
 | Класс       | Файлы                                                      | Cache-Control                                      | Почему                                                                                                                                                                                                                   |
 | ----------- | ---------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `document`  | `*.html` (включая `404.html`), `sitemap.xml`, `robots.txt` | `public, max-age=0, s-maxage=300, must-revalidate` | Браузер проверяет каждый раз; CDN держит 5 минут (`s-maxage` важнее `max-age`, `networks/cdn/faq`). Ожидаемый TTL — 5 минут при соблюдении CDN заголовков origin; фактическое время обновления проверяется после деплоя. |
-| `immutable` | `_astro/*` (имя содержит хэш)                              | `public, max-age=31536000, immutable`              | Файл с тем же именем никогда не меняется.                                                                                                                                                                                |
+| `immutable` | `_astro/*` и снимки `build-data/` с хэшем в имени          | `public, max-age=31536000, immutable`              | Файл с тем же именем никогда не меняется.                                                                                                                                                                                |
 | `static`    | `fonts/*`, `og/*`, `favicon.svg`, `OFL.txt`                | `public, max-age=86400`                            | Имена стабильные; при замене файла — выборочный purge.                                                                                                                                                                   |
 
 Типы: `text/html; charset=utf-8`, `text/css; charset=utf-8`, `text/javascript; charset=utf-8`, `application/xml; charset=utf-8`, `text/plain; charset=utf-8`, `image/svg+xml`, `image/png`, `image/webp`, `image/avif`, `image/jpeg`, `font/woff2`. Файл неизвестного типа останавливает деплой до правки `CONTENT_TYPES`.
@@ -249,7 +249,7 @@ NS и записи поддоменов не менять. Для WEB-M0.6B ос
    - выполняет `npm ci`, `npm run verify`, поиск секретов и план загрузки;
    - сохраняет артефакт `dist-<sha>` на 30 дней.
 4. Job **Upload and smoke-test** ждёт одобрения владельца (Review deployments → Approve).
-5. План отсортирован: `_astro/` → остальные файлы → HTML → `404.html`, но загрузка идёт пулом до 6 запросов без барьера между классами. Поэтому завершение всех ассетов до начала HTML и последняя запись `404.html` не гарантированы; публикация неатомарная. Затем удаляются объекты, которых нет в сборке, кроме `_astro/`.
+5. Загрузка идёт по фазам. Сначала загружаются ассеты `_astro/` и снимки `build-data/` с хэшем в имени, затем остальные ассеты, документы и отдельно `404.html`. В каждой фазе выполняется до шести запросов одновременно. Следующая фаза начинается после завершения всех загрузок предыдущей. При очистке сохраняются старые файлы `_astro/` и снимки `build-data/`, в том числе по прежним URL без хэша.
 6. Smoke по `STAGING_BASE_URL` пишет таблицу в Summary и падает при любом FAIL. Что проверяется:
    - 10 маршрутов (пять путей `/`, `/talentforge/`, `/forever-journey/`, `/book-creator/`, `/community/` и их RU-пары): 200, `text/html; charset=utf-8`, Cache-Control `document`, верный `<html lang>`;
    - 4 неизвестных пути (в корне, в `/ru/`, внутри раздела, в `_astro/`) — только для них:
@@ -270,7 +270,7 @@ NS и записи поддоменов не менять. Для WEB-M0.6B ос
 1. **Основной способ — повторный деплой прошлого коммита.** Actions → Deploy to VK Cloud → Run workflow → `ref` = SHA предыдущей удачной публикации. Где взять SHA: Settings → Environments → `vk-cloud-staging` (история deployments), Summary запуска («Deploying <sha>») или `git log main`. Что происходит:
    - HTML заменяется;
    - страницы, которых не было в старой сборке, удаляются (`prune`);
-   - старые файлы `_astro/` остаются в бакете, поэтому ссылки из старого HTML работают сразу.
+   - текущий загрузчик сохраняет старые файлы `_astro/` и снимки `build-data/` для уже открытых страниц. Для отката на коммит со старым загрузчиком установите `prune` = нет, чтобы сохранить эти снимки.
 
    При соблюдении CDN заголовков origin ожидаемый TTL документов — 5 минут; фактический откат проверять через apex. Purge требует отдельного разрешения и не выполняется в Issue #32.
 

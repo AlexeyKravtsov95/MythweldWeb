@@ -8,9 +8,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse, type HTMLElement } from "node-html-parser";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import snapshots from "../src/build-preview/snapshots.json";
 import { PUBLIC_PATHS } from "../src/config/pages";
 import { LOCALES, getDictionary, localeRoot, localizePath } from "../src/i18n";
+import { uploadInOrder } from "../scripts/deploy/deploy.ts";
 import {
   BUCKET,
   CACHE,
@@ -98,6 +100,36 @@ describe("upload plan", () => {
     }
   });
 
+  it("finishes uploading snapshots before starting HTML", async () => {
+    const snapshotKey = snapshots["forever/1.60.1.70374/WARRIOR"].url.slice(1);
+    const plan = planUpload(distKeys(), CLOSED_ROBOTS);
+    expect(plan.find(({ key }) => key === snapshotKey)).toMatchObject({
+      cacheClass: "immutable",
+      contentType: "application/json; charset=utf-8",
+    });
+
+    const snapshotStarted = Promise.withResolvers<void>();
+    const snapshotFinished = Promise.withResolvers<void>();
+    const upload = vi.fn(async ({ key }: (typeof plan)[number]) => {
+      if (key === snapshotKey) {
+        snapshotStarted.resolve();
+        await snapshotFinished.promise;
+      }
+    });
+    const uploading = uploadInOrder(plan, upload);
+    try {
+      await snapshotStarted.promise;
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(upload.mock.calls.some(([{ key }]) => key.endsWith(".html"))).toBe(
+        false,
+      );
+    } finally {
+      snapshotFinished.resolve();
+      await uploading;
+    }
+    expect(upload.mock.calls.slice(-1)[0]?.[0].key).toBe(ERROR_DOCUMENT);
+  });
+
   it.each([
     ["index.html", "text/html; charset=utf-8", "document"],
     ["ru/talentforge/index.html", "text/html; charset=utf-8", "document"],
@@ -157,11 +189,21 @@ describe("upload plan", () => {
     );
   });
 
-  it("prunes removed files but keeps old hashed assets", () => {
+  it("prunes removed files while keeping old Astro assets and snapshot URLs", () => {
+    const legacy = "build-data/forever/1.60.1.70374/WARRIOR.json";
+    const previous = `build-data/forever/1.60.1.70374/WARRIOR.${"a".repeat(64)}.json`;
+    const current = snapshots["forever/1.60.1.70374/WARRIOR"].url.slice(1);
     expect(
       staleKeys(
-        ["index.html", "old/index.html", "_astro/Old.abc.css", "notes.txt"],
-        ["index.html"],
+        [
+          "index.html",
+          "old/index.html",
+          "_astro/Old.abc.css",
+          "notes.txt",
+          legacy,
+          previous,
+        ],
+        ["index.html", current],
       ),
     ).toEqual(["notes.txt", "old/index.html"]);
   });
