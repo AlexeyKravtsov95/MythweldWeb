@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { parse } from "node-html-parser";
 import { describe, expect, it, vi } from "vitest";
-import { preferredBuildLocale } from "../src/build-preview/browser";
+import {
+  buildAppHref,
+  preferredBuildLocale,
+} from "../src/build-preview/browser";
 import { loadPreview } from "../src/build-preview/preview";
 import snapshots from "../src/build-preview/snapshots.json";
 import { decodeBuildLink } from "../src/build-preview/tf1";
@@ -91,6 +94,34 @@ describe("TF1 link", () => {
       },
     });
   });
+});
+
+describe("open in TalentForge", () => {
+  it.each([warrior, missing])(
+    "uses the original fragment when the subdomain is ready",
+    async (code) => {
+      const result = await loadPreview(link(code), fromDist);
+      const href = buildAppHref(result, "mythweld.com", true);
+      expect(href).toBe(`https://open.mythweld.com/build#${code}`);
+      expect(buildAppHref(result, "mythweld.com", false)).toBeUndefined();
+      expect(buildAppHref(result, "open.mythweld.com", true)).toBeUndefined();
+      expect(await loadPreview(new URL(href!), fromDist)).toEqual(result);
+    },
+  );
+
+  it.each(["", warrior.slice(0, -5)])(
+    "hides the action for an unusable fragment %j",
+    async (code) => {
+      const get = vi.fn(fromDist);
+      const result = await loadPreview(
+        new URL(`https://open.mythweld.com/build#${code}`),
+        get,
+      );
+      expect(result.kind).toBe("invalidLink");
+      expect(get).not.toHaveBeenCalled();
+      expect(buildAppHref(result, "mythweld.com", true)).toBeUndefined();
+    },
+  );
 });
 
 describe("static build datasets", () => {

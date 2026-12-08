@@ -18,6 +18,8 @@ export interface Release {
     googlePlay: string | null;
     appStore: string | null;
     dataVersion: string;
+    /** Enable after the open.mythweld.com fallback and app links are verified. */
+    buildLinkSubdomainReady: boolean;
     /** App features that exist in the repository but are not public yet. */
     upcoming: {
       /**
@@ -46,6 +48,7 @@ export const RELEASE = {
       "https://play.google.com/store/apps/details?id=io.github.alexeykravtsov95.talentforge",
     appStore: null,
     dataVersion: "1.60.1",
+    buildLinkSubdomainReady: false,
     upcoming: {
       buildMigration: {
         version: "1.2",

@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import { RELEASE } from "../config/release";
+import { SITE } from "../config/site";
 import { LOCALES, getDictionary, localizePath, type Locale } from "../i18n";
 import { buildPreviewCopy } from "../build-preview/browser";
 import LogoMark from "./LogoMark.astro";
@@ -11,6 +13,11 @@ interface Props {
 const { locale } = Astro.props;
 const dictionary = getDictionary(locale);
 const t = dictionary.buildPreview;
+const { googlePlay, appStore } = RELEASE.talentforge;
+const stores = [
+  { href: googlePlay, label: dictionary.release.channels.googlePlay },
+  { href: appStore, label: dictionary.release.channels.appStore },
+];
 const copies = Object.fromEntries(
   LOCALES.map((target) => [target, buildPreviewCopy(getDictionary(target))]),
 );
@@ -32,7 +39,7 @@ const copies = Object.fromEntries(
         <a
           class="brand"
           id="build-home"
-          href={localizePath(locale, "/talentforge/")}
+          href={`${SITE.url}${localizePath(locale, "/talentforge/")}`}
         >
           <LogoMark />
           <span>{dictionary.home.products.talentforge.name}</span>
@@ -88,9 +95,20 @@ const copies = Object.fromEntries(
       </section>
 
       <div id="build-actions" class="actions" hidden>
+        <a id="build-open" hidden>
+          {t.openInApp}
+        </a>
         <button id="build-copy" type="button">
           {t.copyCode}
         </button>
+        {stores.map(
+          ({ href, label }) =>
+            href && (
+              <a class="store" href={href}>
+                {label}
+              </a>
+            ),
+        )}
         <p id="build-copy-status" role="status"></p>
         <textarea id="build-manual-copy" rows="2" readonly hidden></textarea>
       </div>
@@ -290,13 +308,36 @@ const copies = Object.fromEntries(
     margin-top: var(--space-6);
   }
 
-  .actions button {
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target-min);
+    padding-inline: var(--space-3);
+  }
+
+  .actions :is(button, #build-open) {
+    background: var(--color-action-secondary);
+    color: var(--color-text);
+  }
+
+  .actions :is(button, #build-open):hover {
+    background: var(--color-action-secondary-hover);
+  }
+
+  .actions #build-open,
+  .actions #build-open[hidden] + button {
     padding-inline: var(--space-4);
     background: var(--color-tf-accent);
     color: var(--color-tf-action-text);
   }
 
-  .actions button:hover {
+  .actions #build-open {
+    font-weight: var(--font-weight-label);
+    text-decoration: none;
+  }
+
+  .actions #build-open:hover,
+  .actions #build-open[hidden] + button:hover {
     background: var(--color-tf-accent-hover);
   }
 
@@ -324,7 +365,8 @@ const copies = Object.fromEntries(
     font-size: var(--font-size-caption);
   }
 
-  [hidden] {
+  [hidden],
+  .actions a[hidden] {
     display: none;
   }
 
