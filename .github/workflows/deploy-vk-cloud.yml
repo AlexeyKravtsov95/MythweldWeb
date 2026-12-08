@@ -11,7 +11,7 @@ on:
         required: true
         default: main
       prune:
-        description: "Delete bucket objects that are not in this build (old _astro/ files are always kept)"
+        description: "Delete obsolete bucket objects. Keep old Astro assets and build snapshots. Disable for rollback to an older deploy script."
         type: boolean
         default: true
 

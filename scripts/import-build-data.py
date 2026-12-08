@@ -4,11 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 
-from talent_data.allocation.engine import TalentAllocationEngine
-from talent_data.models.localization import TalentLocalizationDocument, expected_content_hash
-from talent_data.models.manifest import DatasetManifest
-from talent_data.models.talents import TalentDataDocument, content_hash
-
 ROOT = Path(__file__).resolve().parents[1]
 GAME = "forever"
 BUILDS = ("1.60.1.70338", "1.60.1.70374", "1.60.1.71309")
@@ -19,6 +14,8 @@ def binding(game, build, token, digest):
 
 
 def translations(source, document, file):
+    from talent_data.models.localization import TalentLocalizationDocument, expected_content_hash
+
     path = source / "data/localization" / GAME / document.client_build / "ruRU" / file
     overlay = TalentLocalizationDocument.model_validate_json(path.read_bytes(), strict=True)
     identity = binding(overlay.game, overlay.client_build, overlay.class_token,
@@ -35,6 +32,8 @@ def translations(source, document, file):
 
 
 def project_tree(document, tree, localized):
+    from talent_data.allocation.engine import TalentAllocationEngine
+
     # Reuse the reference engine's structural and static fail-closed checks.
     engine = TalentAllocationEngine(document, tree_id=tree.id)
     unsupported = engine.unsupported_nodes()
@@ -65,7 +64,26 @@ def project_tree(document, tree, localized):
     return {"id": tree.id, "budget": engine.point_budget, "nodes": nodes}
 
 
+def add_snapshot(snapshot, index, files):
+    key = f"{snapshot['game']}/{snapshot['clientBuild']}/{snapshot['classToken']}"
+    if key in index:
+        raise ValueError(f"Duplicate manifest entry {key}")
+    raw = (json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    digest = hashlib.sha256(raw).hexdigest()
+    path = f"build-data/{key}.{digest}.json"
+    files[ROOT / "public" / path] = raw
+    index[key] = {
+        "url": f"/{path}",
+        "contentHash": snapshot["contentHash"],
+        "treeIds": sorted(tree["id"] for tree in snapshot["trees"]),
+        "sha256": digest,
+    }
+
+
 def generate(source):
+    from talent_data.models.manifest import DatasetManifest
+    from talent_data.models.talents import TalentDataDocument, content_hash
+
     index = {}
     files = {}
     for build in BUILDS:
@@ -96,16 +114,7 @@ def generate(source):
                 "contentHash": record.content_hash,
                 "trees": [project_tree(document, tree, localized) for tree in document.trees],
             }
-            key = f"{GAME}/{build}/{record.token}"
-            if key in index:
-                raise ValueError(f"Duplicate manifest entry {key}")
-            raw = (json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
-            files[ROOT / "public/build-data" / f"{key}.json"] = raw
-            index[key] = {
-                "contentHash": record.content_hash,
-                "treeIds": sorted(record.tree_ids),
-                "sha256": hashlib.sha256(raw).hexdigest(),
-            }
+            add_snapshot(snapshot, index, files)
     files[ROOT / "src/build-preview/snapshots.json"] = (
         json.dumps(index, indent=2, sort_keys=True) + "\n"
     ).encode()

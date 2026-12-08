@@ -147,7 +147,7 @@ export async function loadPreview(
     return { kind: "unavailable", clientBuild: build.clientBuild, code };
 
   try {
-    const response = await get(`/build-data/${key}.json`, {
+    const response = await get(record.url, {
       redirect: "error",
       ...(signal && { signal }),
     });

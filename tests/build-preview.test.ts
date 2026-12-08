@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { parse } from "node-html-parser";
 import { describe, expect, it, vi } from "vitest";
 import { preferredBuildLocale } from "../src/build-preview/browser";
 import { loadPreview } from "../src/build-preview/preview";
+import snapshots from "../src/build-preview/snapshots.json";
 import { decodeBuildLink } from "../src/build-preview/tf1";
 
 const warrior =
@@ -17,6 +19,13 @@ const emptyMage = "TF1043PCVVJCNV6AWGC64Q3CC1E64Q3EC1K6WT08KA18X2XG200AYM31R0";
 
 const site = "https://mythweld.com";
 const link = (code: string) => new URL(`${site}/build#${code}`);
+const earlierWarrior = snapshots["forever/1.60.1.70338/WARRIOR"];
+const laterWarrior = snapshots["forever/1.60.1.70374/WARRIOR"];
+const warriorLinks = [
+  [warrior, "1.60.1.70374"],
+  [sameTree, "1.60.1.70338"],
+  [currentPatch, "1.60.1.71309"],
+] as const;
 
 async function fromDist(path: string): Promise<Response> {
   const raw = await readFile(new URL(`../dist${path}`, import.meta.url));
@@ -85,6 +94,17 @@ describe("TF1 link", () => {
 });
 
 describe("static build datasets", () => {
+  it("ships every indexed snapshot under the SHA-256 of its exact bytes", async () => {
+    for (const [key, record] of Object.entries(snapshots)) {
+      expect(record.url).toBe(`/build-data/${key}.${record.sha256}.json`);
+      const response = await fromDist(record.url);
+      const hash = createHash("sha256")
+        .update(new Uint8Array(await response.arrayBuffer()))
+        .digest("hex");
+      expect(hash, record.url).toBe(record.sha256);
+    }
+  });
+
   it("has EN and RU standalone pages without indexable shell URLs", async () => {
     for (const [prefix, locale] of [
       ["", "en"],
@@ -104,17 +124,13 @@ describe("static build datasets", () => {
     }
   });
 
-  it.each([
-    [warrior, "1.60.1.70374"],
-    [sameTree, "1.60.1.70338"],
-    [currentPatch, "1.60.1.71309"],
-  ])("validates the Warrior allocation from %s", async (code, version) => {
+  it.each(warriorLinks)("opens Warrior TF1 %s", async (code, version) => {
     const get = vi.fn(fromDist);
     const result = await loadPreview(link(code), get);
-    expect(get).toHaveBeenCalledExactlyOnceWith(
-      `/build-data/forever/${version}/WARRIOR.json`,
-      { redirect: "error" },
-    );
+    const record = snapshots[`forever/${version}/WARRIOR`];
+    expect(get).toHaveBeenCalledExactlyOnceWith(record.url, {
+      redirect: "error",
+    });
     expect(result).toMatchObject({
       kind: "ready",
       code,
@@ -156,12 +172,8 @@ describe("static build datasets", () => {
   });
 
   it("ships indistinguishable Warrior trees for the two historical builds", async () => {
-    const earlier = await (
-      await fromDist("/build-data/forever/1.60.1.70338/WARRIOR.json")
-    ).json();
-    const later = await (
-      await fromDist("/build-data/forever/1.60.1.70374/WARRIOR.json")
-    ).json();
+    const earlier = await (await fromDist(earlierWarrior.url)).json();
+    const later = await (await fromDist(laterWarrior.url)).json();
     expect(earlier.trees).toEqual(later.trees);
     expect(earlier.clientBuild).not.toBe(later.clientBuild);
   });
@@ -187,11 +199,12 @@ describe("static build datasets", () => {
   });
 
   it("rejects swapped, corrupt and missing files for a known dataset", async () => {
-    const wrongVersion = () =>
-      fromDist("/build-data/forever/1.60.1.70338/WARRIOR.json");
+    const wrongVersion = () => fromDist(earlierWarrior.url);
+    const changedBytes = async () =>
+      new Response((await (await fromDist(laterWarrior.url)).text()) + "\n");
     for (const get of [
       wrongVersion,
-      async () => new Response("{}"),
+      changedBytes,
       async () => new Response(null, { status: 404 }),
     ]) {
       expect(await loadPreview(link(warrior), get)).toEqual({
