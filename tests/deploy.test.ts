@@ -58,18 +58,17 @@ beforeAll(() => {
 describe("upload plan", () => {
   it("requires every public route in every locale, 404, robots and sitemap", () => {
     const pages = LOCALES.flatMap((locale) =>
-      PUBLIC_PATHS.map(
-        (path) => `${localizePath(locale, path).slice(1)}index.html`,
-      ),
+      [...PUBLIC_PATHS, "/build/"].map((path) => localizePath(locale, path)),
     );
     expect([...REQUIRED_KEYS].sort()).toEqual(
-      [...pages, "404.html", "robots.txt", "sitemap.xml"].sort(),
+      [
+        ...pages.map((path) => `${path.slice(1)}index.html`),
+        "404.html",
+        "robots.txt",
+        "sitemap.xml",
+      ].sort(),
     );
-    expect([...ROUTES].sort()).toEqual(
-      LOCALES.flatMap((l) =>
-        PUBLIC_PATHS.map((p) => localizePath(l, p)),
-      ).sort(),
-    );
+    expect([...ROUTES].sort()).toEqual([...pages, "/build"].sort());
   });
 
   it("accepts the build and uploads assets first, HTML last, 404 at the end", () => {
@@ -78,7 +77,16 @@ describe("upload plan", () => {
       keys,
       readFileSync(join(dist, "robots.txt"), "utf8"),
     );
-    expect(plan.map((item) => item.key).sort()).toEqual(keys);
+    expect(plan.map((item) => item.key).sort()).toEqual(
+      [...keys, "build"].sort(),
+    );
+    expect(plan.find(({ key }) => key === "build")).toEqual({
+      key: "build",
+      sourceKey: "build/index.html",
+      contentType: "text/html; charset=utf-8",
+      cacheClass: "document",
+      cacheControl: CACHE.document,
+    });
     const classes = plan.map((item) => item.cacheClass);
     const firstDocument = classes.indexOf("document");
     expect(classes.slice(firstDocument).every((c) => c === "document")).toBe(
@@ -89,6 +97,21 @@ describe("upload plan", () => {
       classes.slice(0, lastImmutable + 1).every((c) => c === "immutable"),
     ).toBe(true);
     expect(plan.at(-1)?.key).toBe(ERROR_DOCUMENT);
+  });
+
+  it("publishes only the two supported .well-known objects", () => {
+    const associationKeys = [
+      ".well-known/assetlinks.json",
+      ".well-known/apple-app-site-association",
+    ];
+    const keys = [...distKeys(), ...associationKeys];
+    const plan = planUpload(keys, CLOSED_ROBOTS);
+    for (const key of associationKeys) {
+      expect(plan).toContainEqual({ key, sourceKey: key, ...objectMeta(key) });
+    }
+    expect(() =>
+      planUpload([...keys, ".well-known/other.json"], CLOSED_ROBOTS),
+    ).toThrow(/forbidden file "\.well-known\/other\.json"/);
   });
 
   it("gives every built file a Content-Type and a cache policy", () => {
@@ -135,6 +158,16 @@ describe("upload plan", () => {
     ["ru/talentforge/index.html", "text/html; charset=utf-8", "document"],
     ["404.html", "text/html; charset=utf-8", "document"],
     ["robots.txt", "text/plain; charset=utf-8", "document"],
+    [
+      ".well-known/assetlinks.json",
+      "application/json; charset=utf-8",
+      "document",
+    ],
+    [
+      ".well-known/apple-app-site-association",
+      "application/json; charset=utf-8",
+      "document",
+    ],
     ["sitemap.xml", "application/xml; charset=utf-8", "document"],
     ["_astro/BaseLayout.abc123.css", "text/css; charset=utf-8", "immutable"],
     ["_astro/page.abc123.js", "text/javascript; charset=utf-8", "immutable"],
@@ -386,21 +419,30 @@ function fakeBucket(
     forbidden?: readonly string[];
   } = {},
 ): Fetch {
+  const sources = new Map(
+    planUpload(distKeys(), CLOSED_ROBOTS).map(({ key, sourceKey }) => [
+      key,
+      sourceKey,
+    ]),
+  );
   const respond = (
     key: string,
     status: number,
     override: Omit<Answer, "status"> = {},
   ) => {
     const meta = objectMeta(key);
-    return new Response(override.body ?? readFileSync(join(dist, key)), {
-      status,
-      headers: {
-        "content-type":
-          override.contentType ??
-          (options.plainType ? "application/octet-stream" : meta.contentType),
-        "cache-control": meta.cacheControl,
+    return new Response(
+      override.body ?? readFileSync(join(dist, sources.get(key) ?? key)),
+      {
+        status,
+        headers: {
+          "content-type":
+            override.contentType ??
+            (options.plainType ? "application/octet-stream" : meta.contentType),
+          "cache-control": meta.cacheControl,
+        },
       },
-    });
+    );
   };
   const missing = options.missing ?? { status: 404 };
   return async (url) => {
@@ -417,7 +459,7 @@ function fakeBucket(
     let key = decodeURIComponent(pathname).slice(1);
     if (key === "" || key.endsWith("/")) key += INDEX_DOCUMENT;
     const file = join(dist, key);
-    if (existsSync(file) && statSync(file).isFile()) return respond(key, 200);
+    if (sources.has(key)) return respond(key, 200);
     if (existsSync(join(file, INDEX_DOCUMENT))) {
       return new Response(null, {
         status: 302,

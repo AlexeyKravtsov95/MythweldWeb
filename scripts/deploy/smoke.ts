@@ -27,9 +27,12 @@ export interface Check {
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 /** Public routes as URLs: `ru/talentforge/index.html` → `/ru/talentforge/`. */
-export const ROUTES = REQUIRED_KEYS.filter(
-  (key) => key === "index.html" || key.endsWith("/index.html"),
-).map((key) => `/${key.slice(0, -"index.html".length)}`);
+export const ROUTES = [
+  "/build",
+  ...REQUIRED_KEYS.filter((key) => key.endsWith("index.html")).map(
+    (key) => `/${key.slice(0, -"index.html".length)}`,
+  ),
+];
 
 /**
  * Markers of the shared 404 page (`src/pages/404.astro`): both locale blocks

@@ -62,6 +62,12 @@ const FORBIDDEN: readonly RegExp[] = [
   /(^|\/)(docs|legal-drafts|node_modules|src)\//,
 ];
 
+const BUILD_PAGE = "build/index.html";
+const ASSOCIATION_KEYS = new Set([
+  ".well-known/assetlinks.json",
+  ".well-known/apple-app-site-association",
+]);
+
 // The optional hash distinguishes immutable snapshots from the original URLs.
 const SNAPSHOT_KEY =
   /^build-data\/[^/]+\/[^/]+\/[A-Z]+(?:\.([0-9a-f]{64}))?\.json$/;
@@ -85,6 +91,8 @@ export const REQUIRED_KEYS = [
   "ru/book-creator/index.html",
   "ru/community/index.html",
   "ru/privacy/index.html",
+  BUILD_PAGE,
+  "ru/build/index.html",
   "404.html",
   "robots.txt",
   "sitemap.xml",
@@ -102,9 +110,12 @@ export interface ObjectMeta {
 
 export interface UploadItem extends ObjectMeta {
   key: string;
+  sourceKey: string;
 }
 
 function extension(key: string): string {
+  if (key === "build") return "html";
+  if (ASSOCIATION_KEYS.has(key)) return "json";
   const name = key.slice(key.lastIndexOf("/") + 1);
   const dot = name.lastIndexOf(".");
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
@@ -115,7 +126,12 @@ export function cacheClass(key: string): CacheClass {
     return "immutable";
   }
   const ext = extension(key);
-  if (ext === "html" || ext === "xml" || key === "robots.txt") {
+  if (
+    ext === "html" ||
+    ext === "xml" ||
+    key === "robots.txt" ||
+    ASSOCIATION_KEYS.has(key)
+  ) {
     return "document";
   }
   return "static";
@@ -132,7 +148,9 @@ export function objectMeta(key: string): ObjectMeta {
 }
 
 export function isForbidden(key: string): boolean {
-  return FORBIDDEN.some((pattern) => pattern.test(key));
+  return (
+    !ASSOCIATION_KEYS.has(key) && FORBIDDEN.some((pattern) => pattern.test(key))
+  );
 }
 
 /** Upload phases: hashed assets, then other files, then documents. */
@@ -171,7 +189,7 @@ export function planUpload(
   const items: UploadItem[] = [];
   for (const key of keys) {
     try {
-      items.push({ key, ...objectMeta(key) });
+      items.push({ key, sourceKey: key, ...objectMeta(key) });
     } catch (error) {
       problems.push((error as Error).message);
     }
@@ -179,6 +197,8 @@ export function planUpload(
   if (problems.length > 0) {
     throw new Error(`Deploy plan rejected:\n- ${problems.join("\n- ")}`);
   }
+  // S3 can serve the exact /build key alongside the directory index.
+  items.push({ key: "build", sourceKey: BUILD_PAGE, ...objectMeta("build") });
   return items.sort(
     (a, b) =>
       uploadPhase(a) - uploadPhase(b) || a.key.localeCompare(b.key, "en"),

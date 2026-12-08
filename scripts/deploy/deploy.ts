@@ -133,7 +133,7 @@ async function main(): Promise<void> {
     await run("aws", [
       "s3",
       "cp",
-      join(dist, item.key),
+      join(dist, item.sourceKey),
       `s3://${bucket}/${item.key}`,
       "--content-type",
       item.contentType,
@@ -149,7 +149,10 @@ async function main(): Promise<void> {
     }
   });
 
-  const stale = staleKeys(remote, keys);
+  const stale = staleKeys(
+    remote,
+    plan.map(({ key }) => key),
+  );
   if (!prune) {
     console.log(`Prune skipped; ${stale.length} stale objects kept.`);
     return;

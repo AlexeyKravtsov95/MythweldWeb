@@ -1,6 +1,26 @@
+import { RELEASE } from "../config/release";
+import { SITE } from "../config/site";
 import { isLocale, localizePath, type Locale } from "../i18n/locales";
 import type { Dictionary } from "../i18n/types";
 import { loadPreview, type Preview } from "./preview";
+
+const OPEN_HOST = "open.mythweld.com";
+
+export function buildAppHref(
+  preview: Preview | undefined,
+  hostname: string,
+  subdomainReady: boolean,
+): string | undefined {
+  if (
+    !subdomainReady ||
+    hostname === OPEN_HOST ||
+    !preview ||
+    !("code" in preview)
+  ) {
+    return undefined;
+  }
+  return `https://${OPEN_HOST}/build#${preview.code}`;
+}
 
 // Pass only the preview copy to the browser. The full site dictionaries
 // contain content specific to other routes.
@@ -58,6 +78,7 @@ export function startBuildPreview(): void {
   const empty = element("build-empty");
   const talents = element("build-talents");
   const actions = element("build-actions");
+  const open = element<HTMLAnchorElement>("build-open");
   const copy = element<HTMLButtonElement>("build-copy");
   const copyStatus = element("build-copy-status");
   const manual = element<HTMLTextAreaElement>("build-manual-copy");
@@ -76,7 +97,7 @@ export function startBuildPreview(): void {
     const t = words.text;
     document.documentElement.lang = locale;
     document.title = t.title;
-    home.href = localizePath(locale, "/talentforge/");
+    home.href = `${SITE.url}${localizePath(locale, "/talentforge/")}`;
     languages.setAttribute("aria-label", words.languageSwitcher);
     for (const button of languageButtons) {
       const language = button.dataset["buildLocale"] ?? "";
@@ -88,6 +109,7 @@ export function startBuildPreview(): void {
     heading.textContent = t.heading;
     talentsHeading.textContent = t.allocatedTalents;
     empty.textContent = t.empty;
+    open.textContent = t.openInApp;
     copy.textContent = t.copyCode;
     copyStatus.textContent = copyFeedback ? t[copyFeedback] : "";
     manual.setAttribute("aria-label", t.copyCode);
@@ -97,6 +119,14 @@ export function startBuildPreview(): void {
     stats.hidden = result?.kind !== "ready";
     allocation.hidden = result?.kind !== "ready";
     actions.hidden = !result || !("code" in result);
+    const openHref = buildAppHref(
+      result,
+      location.hostname,
+      RELEASE.talentforge.buildLinkSubdomainReady,
+    );
+    open.hidden = openHref === undefined;
+    if (openHref === undefined) open.removeAttribute("href");
+    else open.href = openHref;
 
     if (result?.kind === "ready") {
       const names: Readonly<Record<string, string>> = words.classNames;

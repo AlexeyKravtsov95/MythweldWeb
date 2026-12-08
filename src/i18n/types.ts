@@ -27,6 +27,7 @@ export interface Dictionary {
     unavailable: string;
     invalidAllocation: string;
     badData: string;
+    openInApp: string;
     copyCode: string;
     copied: string;
     manualCopy: string;

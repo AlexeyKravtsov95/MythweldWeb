@@ -19,6 +19,7 @@ export const en = {
     unavailable: "Talent data {version} is unavailable on the web",
     invalidAllocation: "These talents are invalid for this version",
     badData: "The talent data could not be loaded or verified",
+    openInApp: "Open in TalentForge",
     copyCode: "Copy code",
     copied: "Code copied",
     manualCopy: "Copy the selected code manually.",
