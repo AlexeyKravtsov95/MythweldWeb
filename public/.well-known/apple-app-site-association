@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["WB7L969VN9.io.github.alexeykravtsov95.talentforge"],
+        "components": [{"/": "/build"}]
+      }
+    ]
+  }
+}

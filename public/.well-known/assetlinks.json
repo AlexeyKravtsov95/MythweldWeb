@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.alexeykravtsov95.talentforge",
+      "sha256_cert_fingerprints": [
+        "03:BD:4A:D1:A3:A5:2A:AE:F1:12:CC:B9:43:23:B5:08:C6:EB:03:C1:62:03:3C:20:02:D4:9D:B9:A7:40:1C:1E"
+      ]
+    }
+  }
+]
