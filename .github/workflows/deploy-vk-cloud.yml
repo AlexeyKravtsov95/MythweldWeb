@@ -77,6 +77,7 @@ jobs:
         with:
           name: dist-${{ steps.ref.outputs.sha }}
           path: dist/
+          include-hidden-files: true
           retention-days: 30
           if-no-files-found: error
 
@@ -116,6 +117,16 @@ jobs:
         with:
           name: dist-${{ needs.build.outputs.sha }}
           path: dist/
+
+      - name: Verify association files in the downloaded build
+        run: |
+          # Revisions before association files were added can still be deployed.
+          for path in .well-known/assetlinks.json .well-known/apple-app-site-association; do
+            if [ -f "public/$path" ] && ! cmp "public/$path" "dist/$path"; then
+              echo "::error file=dist/$path::The deployment artifact is missing the expected association file or contains different bytes."
+              exit 1
+            fi
+          done
 
       - name: Secret scan (downloaded dist)
         run: node scripts/check-secrets.ts dist
